@@ -3,7 +3,8 @@ import React, { createContext, useContext, useState } from "react";
 
 interface PreviewSliderType {
   isModalPreviewOpen: boolean;
-  openPreviewModal: () => void;
+  previewIndex: number;
+  openPreviewModal: (index?: number) => void;
   closePreviewModal: () => void;
 }
 
@@ -19,8 +20,10 @@ export const usePreviewSlider = () => {
 
 export const PreviewSliderProvider = ({ children }) => {
   const [isModalPreviewOpen, setIsModalOpen] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(0);
 
-  const openPreviewModal = () => {
+  const openPreviewModal = (index = 0) => {
+    setPreviewIndex(index);
     setIsModalOpen(true);
   };
 
@@ -30,7 +33,12 @@ export const PreviewSliderProvider = ({ children }) => {
 
   return (
     <PreviewSlider.Provider
-      value={{ isModalPreviewOpen, openPreviewModal, closePreviewModal }}
+      value={{
+        isModalPreviewOpen,
+        previewIndex,
+        openPreviewModal,
+        closePreviewModal,
+      }}
     >
       {children}
     </PreviewSlider.Provider>

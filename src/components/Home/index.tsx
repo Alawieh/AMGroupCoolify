@@ -4,21 +4,24 @@ import Categories from "./Categories";
 import NewArrival from "./NewArrivals";
 import PromoBanner from "./PromoBanner";
 import BestSeller from "./BestSeller";
-import CounDown from "./Countdown";
-import Testimonials from "./Testimonials";
-import Newsletter from "../Common/Newsletter";
+import { Product } from "@/types/product";
+import { Category } from "@/types/category";
+import { HomepageBanner } from "@/types/banner";
 
-const Home = () => {
+type HomeProps = {
+  products: Product[];
+  categories: Category[];
+  banners: HomepageBanner[];
+};
+
+const Home = ({ products, categories, banners }: HomeProps) => {
   return (
     <main>
-      <Hero />
-      <Categories />
-      <NewArrival />
+      <Hero banners={banners} />
+      <Categories categories={categories} />
+      <NewArrival products={products} />
       <PromoBanner />
-      <BestSeller />
-      <CounDown />
-      <Testimonials />
-      <Newsletter />
+      <BestSeller products={products} />
     </main>
   );
 };

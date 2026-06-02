@@ -1,9 +1,16 @@
 "use client";
 import React, { useState } from "react";
 
-const ColorsDropdwon = () => {
+type ColorsDropdwonProps = {
+  selectedColor: string | null;
+  onSelectColor: (color: string | null) => void;
+};
+
+const ColorsDropdwon = ({
+  selectedColor,
+  onSelectColor,
+}: ColorsDropdwonProps) => {
   const [toggleDropdown, setToggleDropdown] = useState(true);
-  const [activeColor, setActiveColor] = useState("blue");
 
   const colors = ["red", "blue", "orange", "pink", "purple"];
 
@@ -58,11 +65,14 @@ const ColorsDropdwon = () => {
                 name="color"
                 id={color}
                 className="sr-only"
-                onChange={() => setActiveColor(color)}
+                checked={selectedColor === color}
+                onChange={() =>
+                  onSelectColor(selectedColor === color ? null : color)
+                }
               />
               <div
                 className={`flex items-center justify-center w-5.5 h-5.5 rounded-full ${
-                  activeColor === color && "border"
+                  selectedColor === color && "border"
                 }`}
                 style={{ borderColor: `${color}` }}
               >

@@ -8,6 +8,10 @@ type InitialState = {
 const initialState = {
   value: {
     title: "",
+    category: "",
+    gender: "Unisex",
+    sizes: [],
+    colors: [],
     reviews: 0,
     price: 0,
     discountedPrice: 0,

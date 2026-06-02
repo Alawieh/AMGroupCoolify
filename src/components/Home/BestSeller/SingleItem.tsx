@@ -8,11 +8,14 @@ import { updateQuickView } from "@/redux/features/quickView-slice";
 import { addItemToCart } from "@/redux/features/cart-slice";
 import Image from "next/image";
 import Link from "next/link";
-import { addItemToWishlist } from "@/redux/features/wishlist-slice";
+import { formatPrice, getEffectivePrice, hasDiscount } from "@/utils/price";
 
 const SingleItem = ({ item }: { item: Product }) => {
   const { openModal } = useModalContext();
   const dispatch = useDispatch<AppDispatch>();
+  const isOutOfStock = Boolean(item.isOutOfStock);
+  const itemHasDiscount = hasDiscount(item);
+  const displayPrice = getEffectivePrice(item);
 
   // update the QuickView state
   const handleQuickViewUpdate = () => {
@@ -21,6 +24,10 @@ const SingleItem = ({ item }: { item: Product }) => {
 
   // add to cart
   const handleAddToCart = () => {
+    if (isOutOfStock) {
+      return;
+    }
+
     dispatch(
       addItemToCart({
         ...item,
@@ -29,64 +36,29 @@ const SingleItem = ({ item }: { item: Product }) => {
     );
   };
 
-  const handleItemToWishList = () => {
-    dispatch(
-      addItemToWishlist({
-        ...item,
-        status: "available",
-        quantity: 1,
-      })
-    );
-  };
 
   return (
     <div className="group">
       <div className="relative overflow-hidden rounded-lg bg-[#F6F7FB] min-h-[403px]">
+        {isOutOfStock && (
+          <span className="absolute left-4 top-4 z-10 rounded-full bg-red px-3 py-1 text-custom-xs font-medium text-white">
+            Out of Stock
+          </span>
+        )}
         <div className="text-center px-4 py-7.5">
-          <div className="flex items-center justify-center gap-2.5 mb-2">
-            <div className="flex items-center gap-1">
-              <Image
-                src="/images/icons/icon-star.svg"
-                alt="star icon"
-                width={14}
-                height={14}
-              />
-              <Image
-                src="/images/icons/icon-star.svg"
-                alt="star icon"
-                width={14}
-                height={14}
-              />
-              <Image
-                src="/images/icons/icon-star.svg"
-                alt="star icon"
-                width={14}
-                height={14}
-              />
-              <Image
-                src="/images/icons/icon-star.svg"
-                alt="star icon"
-                width={14}
-                height={14}
-              />
-              <Image
-                src="/images/icons/icon-star.svg"
-                alt="star icon"
-                width={14}
-                height={14}
-              />
-            </div>
 
-            <p className="text-custom-sm">({item.reviews})</p>
-          </div>
 
           <h3 className="font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5">
-            <Link href="/shop-details"> {item.title} </Link>
+            <Link href={`/products/${item.slug || item.id}`}> {item.title} </Link>
           </h3>
 
           <span className="flex items-center justify-center gap-2 font-medium text-lg">
-            <span className="text-dark">${item.discountedPrice}</span>
-            <span className="text-dark-4 line-through">${item.price}</span>
+            <span className="text-dark">${formatPrice(displayPrice)}</span>
+            {itemHasDiscount && (
+              <span className="text-dark-4 line-through">
+                ${formatPrice(item.price)}
+              </span>
+            )}
           </span>
         </div>
 
@@ -131,7 +103,12 @@ const SingleItem = ({ item }: { item: Product }) => {
             onClick={() => handleAddToCart()}
             aria-label="button for add to cart"
             id="addCartOne"
-            className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-white hover:bg-blue"
+            disabled={isOutOfStock}
+            className={`flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 ${
+              isOutOfStock
+                ? "cursor-not-allowed bg-gray-3 text-dark-4"
+                : "bg-white text-dark hover:bg-blue hover:text-white"
+            }`}
           >
             <svg
               className="fill-current"
@@ -164,7 +141,6 @@ const SingleItem = ({ item }: { item: Product }) => {
 
           <button
             onClick={() => {
-              handleItemToWishList();
             }}
             aria-label="button for add to fav"
             id="addFavOne"

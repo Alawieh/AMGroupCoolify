@@ -2,16 +2,36 @@ import React from "react";
 import ShopWithSidebar from "@/components/ShopWithSidebar";
 
 import { Metadata } from "next";
+import { getPublishedCatalog } from "@/lib/catalog";
 export const metadata: Metadata = {
-  title: "Shop Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Shop Page for NextCommerce Template",
+  title: "Shop Page | snapGo tech",
+  description: "This is Shop Page for snapGo tech",
   // other metadata
 };
 
-const ShopWithSidebarPage = () => {
+export const dynamic = "force-dynamic";
+
+type ShopWithSidebarPageProps = {
+  searchParams?: Promise<{
+    category?: string;
+    q?: string;
+  }>;
+};
+
+const ShopWithSidebarPage = async ({ searchParams }: ShopWithSidebarPageProps) => {
+  const [catalog, resolvedSearchParams] = await Promise.all([
+    getPublishedCatalog(),
+    searchParams,
+  ]);
+
   return (
     <main>
-      <ShopWithSidebar />
+      <ShopWithSidebar
+        initialCategory={resolvedSearchParams?.category}
+        initialQuery={resolvedSearchParams?.q}
+        products={catalog.products}
+        categories={catalog.categories}
+      />
     </main>
   );
 };

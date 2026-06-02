@@ -1,14 +1,25 @@
 "use client";
 import React, { useState } from "react";
 
-const GenderItem = ({ category }) => {
-  const [selected, setSelected] = useState(false);
+type FilterItem = {
+  name: string;
+  products: number;
+};
+
+type GenderItemProps = {
+  category: FilterItem;
+  selected: boolean;
+  onToggle: (name: string) => void;
+};
+
+const GenderItem = ({ category, selected, onToggle }: GenderItemProps) => {
   return (
     <button
+      type="button"
       className={`${
         selected && "text-blue"
       } group flex items-center justify-between ease-out duration-200 hover:text-blue `}
-      onClick={() => setSelected(!selected)}
+      onClick={() => onToggle(category.name)}
     >
       <div className="flex items-center gap-2">
         <div
@@ -48,7 +59,17 @@ const GenderItem = ({ category }) => {
   );
 };
 
-const GenderDropdown = ({ genders }) => {
+type GenderDropdownProps = {
+  genders: FilterItem[];
+  selectedGenders: string[];
+  onToggleGender: (name: string) => void;
+};
+
+const GenderDropdown = ({
+  genders,
+  selectedGenders,
+  onToggleGender,
+}: GenderDropdownProps) => {
   const [toggleDropdown, setToggleDropdown] = useState(true);
 
   return (
@@ -92,7 +113,12 @@ const GenderDropdown = ({ genders }) => {
         }`}
       >
         {genders.map((gender, key) => (
-          <GenderItem key={key} category={gender} />
+          <GenderItem
+            key={key}
+            category={gender}
+            selected={selectedGenders.includes(gender.name)}
+            onToggle={onToggleGender}
+          />
         ))}
       </div>
     </div>

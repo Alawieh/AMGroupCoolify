@@ -1,16 +1,30 @@
 "use client";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { useCallback, useRef } from "react";
+import type { Swiper as SwiperType } from "swiper";
+import { useCallback, useEffect, useRef } from "react";
 import "swiper/css/navigation";
 import "swiper/css";
 import Image from "next/image";
 
 import { usePreviewSlider } from "@/app/context/PreviewSliderContext";
+import { useAppSelector } from "@/redux/store";
 
 const PreviewSliderModal = () => {
-  const { closePreviewModal, isModalPreviewOpen } = usePreviewSlider();
+  const { closePreviewModal, isModalPreviewOpen, previewIndex } =
+    usePreviewSlider();
+  const product = useAppSelector((state) => state.productDetailsReducer.value);
+  const images =
+    product?.imgs?.previews?.length > 0
+      ? product.imgs.previews
+      : product?.imgs?.thumbnails || [];
 
-  const sliderRef = useRef(null);
+  const sliderRef = useRef<{ swiper: SwiperType } | null>(null);
+
+  useEffect(() => {
+    if (isModalPreviewOpen && sliderRef.current?.swiper) {
+      sliderRef.current.swiper.slideTo(previewIndex, 0);
+    }
+  }, [images.length, isModalPreviewOpen, previewIndex]);
 
   const handlePrev = useCallback(() => {
     if (!sliderRef.current) return;
@@ -24,11 +38,15 @@ const PreviewSliderModal = () => {
 
   return (
     <div
+      onMouseDown={(event) => event.stopPropagation()}
       className={`preview-slider w-full h-screen  z-999999 inset-0 flex justify-center items-center bg-[#000000F2] bg-opacity-70 ${isModalPreviewOpen ? "fixed" : "hidden"
         }`}
     >
       <button
-        onClick={() => closePreviewModal()}
+        onClick={(event) => {
+          event.stopPropagation();
+          closePreviewModal();
+        }}
         aria-label="button for close modal"
         className="absolute top-0 right-0 sm:top-6 sm:right-6 flex items-center justify-center w-10 h-10 rounded-full ease-in duration-150 text-white hover:text-meta-5 z-10"
       >
@@ -52,7 +70,10 @@ const PreviewSliderModal = () => {
       <div>
         <button
           className="rotate-180 absolute left-100 p-5 cursor-pointer z-10 "
-          onClick={handlePrev}
+          onClick={(event) => {
+            event.stopPropagation();
+            handlePrev();
+          }}
         >
           <svg
             width="36"
@@ -72,7 +93,10 @@ const PreviewSliderModal = () => {
 
         <button
           className="absolute right-100 p-5 cursor-pointer z-10"
-          onClick={handleNext}
+          onClick={(event) => {
+            event.stopPropagation();
+            handleNext();
+          }}
         >
           <svg
             width="36"
@@ -91,27 +115,24 @@ const PreviewSliderModal = () => {
         </button>
       </div>
 
-      <Swiper ref={sliderRef} slidesPerView={1} spaceBetween={20}>
-        <SwiperSlide>
-          <div className="flex justify-center items-center">
-            <Image
-              src={"/images/products/product-2-bg-1.png"}
-              alt={"product image"}
-              width={450}
-              height={450}
-            />
-          </div>
-        </SwiperSlide>
-        <SwiperSlide>
-          <div className="flex justify-center items-center">
-            <Image
-              src={"/images/products/product-2-bg-1.png"}
-              alt={"product image"}
-              width={450}
-              height={450}
-            />
-          </div>
-        </SwiperSlide>
+      <Swiper
+        ref={sliderRef}
+        slidesPerView={1}
+        spaceBetween={20}
+        initialSlide={previewIndex}
+      >
+        {images.map((image, index) => (
+          <SwiperSlide key={`${image}-${index}`}>
+            <div className="flex justify-center items-center">
+              <Image
+                src={image}
+                alt={product?.title || "product image"}
+                width={450}
+                height={450}
+              />
+            </div>
+          </SwiperSlide>
+        ))}
       </Swiper>
     </div>
   );

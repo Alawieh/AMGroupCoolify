@@ -2,16 +2,21 @@ import React from "react";
 import BlogGridWithSidebar from "@/components/BlogGridWithSidebar";
 
 import { Metadata } from "next";
+import { getPublishedCatalog } from "@/lib/catalog";
 export const metadata: Metadata = {
-  title: "Blog Grid Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Blog Grid Page for NextCommerce Template",
+  title: "Blog Grid Page | snapGo tech",
+  description: "This is Blog Grid Page for snapGo tech",
   // other metadata
 };
 
-const BlogGridWithSidebarPage = () => {
+export const dynamic = "force-dynamic";
+
+const BlogGridWithSidebarPage = async () => {
+  const { products } = await getPublishedCatalog();
+
   return (
     <>
-      <BlogGridWithSidebar />
+      <BlogGridWithSidebar products={products} />
     </>
   );
 };

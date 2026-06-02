@@ -2,26 +2,98 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/redux/store";
 import Image from "next/image";
+import { updateCartItemQuantity } from "@/redux/features/cart-slice";
+import { formatPrice, getEffectivePrice } from "@/utils/price";
 
 const SingleItem = ({ item, removeItemFromCart }) => {
   const dispatch = useDispatch<AppDispatch>();
+  const itemPrice = getEffectivePrice(item);
 
   const handleRemoveFromCart = () => {
     dispatch(removeItemFromCart(item.id));
   };
 
+  const handleIncreaseQuantity = () => {
+    dispatch(updateCartItemQuantity({ id: item.id, quantity: item.quantity + 1 }));
+  };
+
+  const handleDecreaseQuantity = () => {
+    if (item.quantity > 1) {
+      dispatch(updateCartItemQuantity({ id: item.id, quantity: item.quantity - 1 }));
+      return;
+    }
+
+    handleRemoveFromCart();
+  };
+
   return (
-    <div className="flex items-center justify-between gap-5">
-      <div className="w-full flex items-center gap-6">
-        <div className="flex items-center justify-center rounded-[10px] bg-gray-3 max-w-[90px] w-full h-22.5">
+    <div className="flex items-start justify-between gap-4">
+      <div className="flex w-full gap-4">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[8px] bg-gray-3">
           <Image src={item.imgs?.thumbnails[0]} alt="product" width={100} height={100} />
         </div>
 
-        <div>
+        <div className="min-w-0 flex-1">
           <h3 className="font-medium text-dark mb-1 ease-out duration-200 hover:text-blue">
             <a href="#"> {item.title} </a>
           </h3>
-          <p className="text-custom-sm">Price: ${item.discountedPrice}</p>
+          <p className="mb-3 text-custom-sm">Price: ${formatPrice(itemPrice)}</p>
+
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex w-max items-center rounded-md border border-gray-3">
+              <button
+                onClick={handleDecreaseQuantity}
+                aria-label="decrease item quantity"
+                className="flex h-9 w-9 items-center justify-center text-dark ease-out duration-200 hover:text-blue"
+              >
+                <svg
+                  className="fill-current"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M3.33301 10.0001C3.33301 9.53984 3.7061 9.16675 4.16634 9.16675H15.833C16.2932 9.16675 16.6663 9.53984 16.6663 10.0001C16.6663 10.4603 16.2932 10.8334 15.833 10.8334H4.16634C3.7061 10.8334 3.33301 10.4603 3.33301 10.0001Z"
+                    fill=""
+                  />
+                </svg>
+              </button>
+
+              <span className="flex h-9 w-11 items-center justify-center border-x border-gray-4 text-sm font-medium text-dark">
+                {item.quantity}
+              </span>
+
+              <button
+                onClick={handleIncreaseQuantity}
+                aria-label="increase item quantity"
+                className="flex h-9 w-9 items-center justify-center text-dark ease-out duration-200 hover:text-blue"
+              >
+                <svg
+                  className="fill-current"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M3.33301 10C3.33301 9.5398 3.7061 9.16671 4.16634 9.16671H15.833C16.2932 9.16671 16.6663 9.5398 16.6663 10C16.6663 10.4603 16.2932 10.8334 15.833 10.8334H4.16634C3.7061 10.8334 3.33301 10.4603 3.33301 10Z"
+                    fill=""
+                  />
+                  <path
+                    d="M9.99967 16.6667C9.53944 16.6667 9.16634 16.2936 9.16634 15.8334L9.16634 4.16671C9.16634 3.70647 9.53944 3.33337 9.99967 3.33337C10.4599 3.33337 10.833 3.70647 10.833 4.16671L10.833 15.8334C10.833 16.2936 10.4599 16.6667 9.99967 16.6667Z"
+                    fill=""
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <p className="text-sm font-medium text-dark">
+              ${formatPrice(itemPrice * item.quantity)}
+            </p>
+          </div>
         </div>
       </div>
 

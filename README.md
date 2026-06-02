@@ -1,30 +1,90 @@
-# Free eCommerce Template for Next.js - NextMerce
+# snapGo tech
 
-The free Next.js eCommerce template is a lite version of the NextMerce Next.js eCommerce boilerplate, designed to streamline the launch and management of your online store.
+snapGo tech is a lightweight ecommerce catalog website built with Next.js, Supabase, and WhatsApp ordering.
 
-![NextMerce](https://github.com/user-attachments/assets/57155689-a756-4222-8af7-134e556acae2)
+The site lets customers browse products, add items to a cart, adjust quantities, and send the full order directly through WhatsApp. A simple admin panel is included for managing products, categories, images, publish status, and out-of-stock status.
 
+## Features
 
-While NextMerce Pro features advanced functionalities, seamless integration, and customizable options, providing all the essential tools needed to build and expand your business, the lite version offers a basic Next.js template specifically crafted for eCommerce websites. Both versions ensure superior performance and flexibility, all powered by Next.js.
+- Product catalog backed by Supabase
+- Category management backed by Supabase
+- Admin panel at `/admin`
+- Static admin login through environment variables
+- Supabase Storage image uploads
+- Published and draft status for products and categories
+- Manual out-of-stock badge and cart blocking
+- Optional discounted price display
+- Cart and side-cart quantity controls
+- WhatsApp order link with cart details
+- Responsive storefront pages
 
-### NextMerce Free VS NextMerce Pro
+## Tech Stack
 
-| ✨ Features                         | 🎁 NextMerce Free                 | 🔥 NextMerce Pro                        |
-|----------------------------------|--------------------------------|--------------------------------------|
-| Next.js Pages                    | Static                         | Dynamic Boilerplate Template         |
-| Components                       | Limited                        | All According to Demo                |
-| eCommerce Functionality          | Included                       | Included                             |
-| Integrations (DB, Auth, etc.)    | Not Included                   | Included                             |
-| Community Support                | Included                       | Included                             |
-| Premium Email Support            | Not Included                   | Included                             |
-| Lifetime Free Updates            | Included                       | Included                             |
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Redux Toolkit
+- Supabase Database
+- Supabase Storage
 
+## Local Setup
 
-#### [🚀 Live Demo](https://demo.nextmerce.com/)
+Install dependencies:
 
-#### [🌐 Visit Website](https://nextmerce.com/)
+```bash
+npm install
+```
 
-## Update Logs
+Create `.env.local` using `.env.example` as the starting point:
 
-Version 0.1.2 - [Mar 16, 2026]
-- Update Next.js, React, and React DOM dependencies, add baseline-browser-mapping
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ADMIN_USERNAME=
+ADMIN_PASSWORD=
+ADMIN_SESSION_SECRET=
+```
+
+Run the development server:
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://127.0.0.1:3000
+```
+
+Admin panel:
+
+```text
+http://127.0.0.1:3000/admin
+```
+
+## Supabase
+
+The project includes Supabase migrations under `supabase/migrations`.
+
+The catalog uses:
+
+- `categories`
+- `products`
+- `catalog-images` storage bucket
+
+Admin API routes use the Supabase service role key on the server only. Do not expose `SUPABASE_SERVICE_ROLE_KEY` to the browser.
+
+## Useful Commands
+
+```bash
+npm run dev
+npm run build
+npm run start
+```
+
+## Notes
+
+Images uploaded from the admin panel are stored in Supabase Storage. Product and category edits are saved to Supabase and reflected on the storefront after refresh.

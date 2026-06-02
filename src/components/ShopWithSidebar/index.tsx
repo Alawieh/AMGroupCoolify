@@ -1,20 +1,53 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import Breadcrumb from "../Common/Breadcrumb";
 import CustomSelect from "./CustomSelect";
 import CategoryDropdown from "./CategoryDropdown";
-import GenderDropdown from "./GenderDropdown";
-import SizeDropdown from "./SizeDropdown";
-import ColorsDropdwon from "./ColorsDropdwon";
 import PriceDropdown from "./PriceDropdown";
-import shopData from "../Shop/shopData";
 import SingleGridItem from "../Shop/SingleGridItem";
 import SingleListItem from "../Shop/SingleListItem";
+import type { Product } from "@/types/product";
+import type { Category } from "@/types/category";
+import { getEffectivePrice } from "@/utils/price";
 
-const ShopWithSidebar = () => {
+type ShopWithSidebarProps = {
+  initialCategory?: string;
+  initialQuery?: string;
+  products: Product[];
+  categories: Category[];
+};
+
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const getCategoryFilters = (categories: Category[], products: Product[]) => {
+  const productCounts = products.reduce((counts, product) => {
+    counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+    return counts;
+  }, new Map<string, number>());
+
+  return categories.map((category) => ({
+    name: category.title,
+    products: productCounts.get(category.title) ?? 0,
+  }));
+};
+
+const ShopWithSidebar = ({
+  initialCategory,
+  initialQuery = "",
+  products,
+  categories: catalogCategories,
+}: ShopWithSidebarProps) => {
   const [productStyle, setProductStyle] = useState("grid");
   const [productSidebar, setProductSidebar] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedPrice, setSelectedPrice] = useState({ from: 0, to: 100 });
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
 
   const handleStickyMenu = () => {
     if (window.scrollY >= 80) {
@@ -30,60 +63,72 @@ const ShopWithSidebar = () => {
     { label: "Old Products", value: "2" },
   ];
 
-  const categories = [
-    {
-      name: "Desktop",
-      products: 10,
-      isRefined: true,
-    },
-    {
-      name: "Laptop",
-      products: 12,
-      isRefined: false,
-    },
-    {
-      name: "Monitor",
-      products: 30,
-      isRefined: false,
-    },
-    {
-      name: "UPS",
-      products: 23,
-      isRefined: false,
-    },
-    {
-      name: "Phone",
-      products: 10,
-      isRefined: false,
-    },
-    {
-      name: "Watch",
-      products: 13,
-      isRefined: false,
-    },
-  ];
+  const categories = useMemo(
+    () => getCategoryFilters(catalogCategories, products),
+    [catalogCategories, products]
+  );
 
-  const genders = [
-    {
-      name: "Men",
-      products: 10,
-    },
-    {
-      name: "Women",
-      products: 23,
-    },
-    {
-      name: "Unisex",
-      products: 8,
-    },
-  ];
+  const filteredProducts = useMemo(
+    () =>
+      products.filter((product) => {
+        const matchesCategory =
+          selectedCategories.length === 0 ||
+          selectedCategories.includes(product.category);
+        const productPrice = getEffectivePrice(product);
+        const matchesPrice =
+          productPrice >= selectedPrice.from && productPrice <= selectedPrice.to;
+        const normalizedSearch = searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !normalizedSearch ||
+          product.title.toLowerCase().includes(normalizedSearch) ||
+          product.category.toLowerCase().includes(normalizedSearch);
+
+        return (
+          matchesCategory &&
+          matchesPrice &&
+          matchesSearch
+        );
+      }),
+    [
+      selectedCategories,
+      selectedPrice,
+      searchQuery,
+      products,
+    ]
+  );
+
+  const toggleCategory = (name: string) => {
+    setSelectedCategories((current) =>
+      current.includes(name)
+        ? current.filter((category) => category !== name)
+        : [...current, name]
+    );
+  };
+
+  const clearFilters = () => {
+    setSelectedCategories([]);
+    setSelectedPrice({ from: 0, to: 100 });
+    setSearchQuery("");
+  };
+
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    const categoryFromUrl = categories.find(
+      (category) => slugify(category.name) === initialCategory
+    );
+
+    setSelectedCategories(categoryFromUrl ? [categoryFromUrl.name] : []);
+  }, [categories, initialCategory]);
 
   useEffect(() => {
     window.addEventListener("scroll", handleStickyMenu);
 
     // closing sidebar while clicking outside
-    function handleClickOutside(event) {
-      if (!event.target.closest(".sidebar-content")) {
+    function handleClickOutside(event: MouseEvent) {
+      if (!(event.target as Element).closest(".sidebar-content")) {
         setProductSidebar(false);
       }
     }
@@ -93,15 +138,16 @@ const ShopWithSidebar = () => {
     }
 
     return () => {
+      window.removeEventListener("scroll", handleStickyMenu);
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  });
+  }, [productSidebar]);
 
   return (
     <>
       <Breadcrumb
         title={"Explore All Products"}
-        pages={["shop", "/", "shop with sidebar"]}
+        pages={["shop"]}
       />
       <section className="overflow-hidden relative pb-20 pt-5 lg:pt-20 xl:pt-28 bg-[#f3f4f6]">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
@@ -152,24 +198,29 @@ const ShopWithSidebar = () => {
                   <div className="bg-white shadow-1 rounded-lg py-4 px-5">
                     <div className="flex items-center justify-between">
                       <p>Filters:</p>
-                      <button className="text-blue">Clean All</button>
+                      <button
+                        type="button"
+                        className="text-blue"
+                        onClick={clearFilters}
+                      >
+                        Clean All
+                      </button>
                     </div>
                   </div>
 
                   {/* <!-- category box --> */}
-                  <CategoryDropdown categories={categories} />
+                  <CategoryDropdown
+                    categories={categories}
+                    selectedCategories={selectedCategories}
+                    onToggleCategory={toggleCategory}
+                  />
 
-                  {/* <!-- gender box --> */}
-                  <GenderDropdown genders={genders} />
+                  {/* <!-- price range box --> */}
+                  <PriceDropdown
+                    selectedPrice={selectedPrice}
+                    onChangePrice={setSelectedPrice}
+                  />
 
-                  {/* // <!-- size box --> */}
-                  <SizeDropdown />
-
-                  {/* // <!-- color box --> */}
-                  <ColorsDropdwon />
-
-                  {/* // <!-- price range box --> */}
-                  <PriceDropdown />
                 </div>
               </form>
             </div>
@@ -184,7 +235,10 @@ const ShopWithSidebar = () => {
                     <CustomSelect options={options} />
 
                     <p>
-                      Showing <span className="text-dark">9 of 50</span>{" "}
+                      Showing{" "}
+                      <span className="text-dark">
+                        {filteredProducts.length} of {products.length}
+                      </span>{" "}
                       Products
                     </p>
                   </div>
@@ -270,6 +324,24 @@ const ShopWithSidebar = () => {
                 </div>
               </div>
 
+              {searchQuery.trim() && (
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white px-5 py-4 shadow-1">
+                  <p className="text-dark">
+                    Search results for{" "}
+                    <span className="font-medium">
+                      &quot;{searchQuery.trim()}&quot;
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    className="font-medium text-blue"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    Clear search
+                  </button>
+                </div>
+              )}
+
               {/* <!-- Products Grid Tab Content Start --> */}
               <div
                 className={`${
@@ -278,14 +350,19 @@ const ShopWithSidebar = () => {
                     : "flex flex-col gap-7.5"
                 }`}
               >
-                {shopData.map((item, key) =>
+                {filteredProducts.map((item) =>
                   productStyle === "grid" ? (
-                    <SingleGridItem item={item} key={key} />
+                    <SingleGridItem item={item} key={item.id} />
                   ) : (
-                    <SingleListItem item={item} key={key} />
+                    <SingleListItem item={item} key={item.id} />
                   )
                 )}
               </div>
+              {filteredProducts.length === 0 && (
+                <div className="rounded-lg bg-white shadow-1 px-6 py-10 text-center text-dark">
+                  No products match the selected filters.
+                </div>
+              )}
               {/* <!-- Products Grid Tab Content End --> */}
 
               {/* <!-- Products Pagination Start --> */}

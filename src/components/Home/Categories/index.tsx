@@ -1,14 +1,14 @@
 "use client";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { useCallback, useRef } from "react";
-import data from "./categoryData";
+import { Category } from "@/types/category";
 
 // Import Swiper styles
 import "swiper/css/navigation";
 import "swiper/css";
 import SingleItem from "./SingleItem";
 
-const Categories = () => {
+const Categories = ({ categories }: { categories: Category[] }) => {
   const sliderRef = useRef(null);
 
   const handlePrev = useCallback(() => {
@@ -127,8 +127,8 @@ const Categories = () => {
               },
             }}
           >
-            {data.map((item, key) => (
-              <SwiperSlide key={key}>
+            {categories.map((item) => (
+              <SwiperSlide key={item.id}>
                 <SingleItem item={item} />
               </SwiperSlide>
             ))}

@@ -2,16 +2,22 @@ import React from "react";
 import ShopWithoutSidebar from "@/components/ShopWithoutSidebar";
 
 import { Metadata } from "next";
+import { getPublishedCatalog } from "@/lib/catalog";
 export const metadata: Metadata = {
-  title: "Shop Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Shop Page for NextCommerce Template",
+  title: "Shop Page | snapGo tech",
+  description: "This is Shop Page for snapGo tech",
   // other metadata
 };
 
-const ShopWithoutSidebarPage = () => {
+export const revalidate = 60;
+export const dynamic = "force-dynamic";
+
+const ShopWithoutSidebarPage = async () => {
+  const { products } = await getPublishedCatalog();
+
   return (
     <main>
-      <ShopWithoutSidebar />
+      <ShopWithoutSidebar products={products} />
     </main>
   );
 };
