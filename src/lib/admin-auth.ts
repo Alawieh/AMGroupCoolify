@@ -35,13 +35,20 @@ export async function isAdminAuthenticated() {
   );
 }
 
-export async function setAdminSession() {
+function shouldUseSecureCookie(request: Request) {
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  const protocol = forwardedProto?.split(",")[0]?.trim() || new URL(request.url).protocol.replace(":", "");
+
+  return protocol === "https";
+}
+
+export async function setAdminSession(request: Request) {
   const cookieStore = await cookies();
 
   cookieStore.set(ADMIN_COOKIE_NAME, getAdminSessionValue(), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: shouldUseSecureCookie(request),
     path: "/",
     maxAge: 60 * 60 * 8,
   });

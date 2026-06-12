@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     credentials?.username === process.env.ADMIN_USERNAME &&
     credentials?.password === process.env.ADMIN_PASSWORD
   ) {
-    await setAdminSession();
+    await setAdminSession(request);
     return Response.json({ authenticated: true });
   }
 
